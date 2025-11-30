@@ -76,6 +76,8 @@ export default class Game {
         this.player.y = this.height - this.player.height - 50;
         this.player.vx = 0;
         this.player.vy = 0;
+        this.player.speed = 0; // Reset horizontal speed
+        this.input.reset(); // Clear stuck keys
     }
 
     checkCollision(rect1: any, rect2: any) {

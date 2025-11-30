@@ -36,7 +36,27 @@ export default class Level {
             ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
         });
 
+        // Draw door
+        const door = this.finishZone;
+
+        // Door frame (darker brown)
+        ctx.fillStyle = '#654321';
+        ctx.fillRect(door.x - 5, door.y - 5, door.width + 10, door.height + 5);
+
+        // Door main body (lighter brown)
+        ctx.fillStyle = '#8B4513';
+        ctx.fillRect(door.x, door.y, door.width, door.height);
+
+        // Door panels (darker lines)
+        ctx.strokeStyle = '#5C3317';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(door.x + 5, door.y + 5, door.width - 10, door.height / 2 - 10);
+        ctx.strokeRect(door.x + 5, door.y + door.height / 2 + 5, door.width - 10, door.height / 2 - 10);
+
+        // Door knob (gold)
         ctx.fillStyle = 'gold';
-        ctx.fillRect(this.finishZone.x, this.finishZone.y, this.finishZone.width, this.finishZone.height);
+        ctx.beginPath();
+        ctx.arc(door.x + door.width - 12, door.y + door.height / 2, 4, 0, Math.PI * 2);
+        ctx.fill();
     }
 }
