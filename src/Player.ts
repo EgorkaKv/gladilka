@@ -104,7 +104,7 @@ export default class Player {
                 this.x < platform.x + platform.width &&
                 this.x + this.width > platform.x &&
                 this.y + this.height >= platform.y &&
-                this.y + this.height <= platform.y + this.vy + this.weight && // Check if we are "falling onto" it
+                this.y + this.height <= platform.y + 10 && // Small threshold to detect ground
                 this.vy >= 0
             );
         });
@@ -115,12 +115,17 @@ export default class Player {
             if (
                 this.x < platform.x + platform.width &&
                 this.x + this.width > platform.x &&
-                this.y + this.height >= platform.y &&
-                this.y + this.height <= platform.y + this.vy + this.weight &&
-                this.vy >= 0
+                this.vy >= 0 // Only check when falling down
             ) {
-                this.y = platform.y - this.height;
-                this.vy = 0;
+                // Check if player is falling through the platform
+                const playerBottom = this.y + this.height;
+                const playerBottomPrev = playerBottom - this.vy;
+
+                // If player crossed the platform surface this frame
+                if (playerBottomPrev <= platform.y && playerBottom >= platform.y) {
+                    this.y = platform.y - this.height;
+                    this.vy = 0;
+                }
             }
         });
     }

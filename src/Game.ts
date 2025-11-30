@@ -10,6 +10,7 @@ export default class Game {
     input: InputHandler;
     player: Player;
     level: Level;
+    currentLevel: number;
     lives: number;
     score: number;
     gameOver: boolean;
@@ -24,6 +25,7 @@ export default class Game {
         this.input = new InputHandler();
         this.player = new Player(this);
         this.level = new Level(this);
+        this.currentLevel = 0;
 
         this.lives = 3;
         this.score = 0;
@@ -50,12 +52,12 @@ export default class Game {
 
     update(deltaTime: number) {
         this.player.update(this.input.keys, deltaTime);
+        this.level.update(this.player.x); // Update level (for traps, etc.)
 
         // Check Win Condition
         if (this.checkCollision(this.player, this.level.finishZone)) {
             this.score += 100;
-            alert("You Win! Score: " + this.score);
-            this.resetLevel();
+            this.nextLevel();
         }
 
         // Check Death (Fall off screen)
@@ -72,12 +74,25 @@ export default class Game {
     }
 
     resetLevel() {
+        this.level.loadLevel(this.currentLevel); // Reload level to reset traps
         this.player.x = 100;
         this.player.y = this.height - this.player.height - 50;
         this.player.vx = 0;
         this.player.vy = 0;
         this.player.speed = 0; // Reset horizontal speed
         this.input.reset(); // Clear stuck keys
+    }
+
+    nextLevel() {
+        this.currentLevel++;
+        if (this.currentLevel >= this.level.getTotalLevels()) {
+            alert("Congratulations! You beat all levels! Score: " + this.score);
+            this.currentLevel = 0; // Restart from beginning
+        } else {
+            alert("Level Complete! Score: " + this.score);
+        }
+        this.level.loadLevel(this.currentLevel);
+        this.resetLevel();
     }
 
     checkCollision(rect1: any, rect2: any) {
@@ -103,5 +118,6 @@ export default class Game {
         this.ctx.font = '20px Arial';
         this.ctx.fillText('Lives: ' + this.lives, 20, 30);
         this.ctx.fillText('Score: ' + this.score, 20, 60);
+        this.ctx.fillText('Level: ' + (this.currentLevel + 1), 20, 90);
     }
 }
