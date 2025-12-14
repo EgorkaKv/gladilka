@@ -2,4 +2,4 @@ import Phaser from 'phaser';
 import { GameConfig } from './config';
 import '../style.css';
 
-new Phaser.Game(GameConfig);
+export const game = new Phaser.Game(GameConfig);
