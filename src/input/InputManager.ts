@@ -39,71 +39,51 @@ export default class InputManager {
 
         console.log(`Device Debug: Desktop=${isDesktop}, ForceMobile=${forceMobile}, ShowControls=${showControls}`);
 
-        if (showControls) {
-            this.createVirtualControls();
-        }
+        // Always attempt setup, let CSS and internal logic decide visibility
+        // but 'showControls' logic is still good for forced override
+        this.setupHTMLControls(showControls);
     }
 
-    private createVirtualControls() {
-        // Ensure multi-touch is enabled
-        this.scene.input.addPointer(2);
+    private setupHTMLControls(show: boolean) {
+        const controlsContainer = document.getElementById('mobile-controls');
+        if (!controlsContainer) return;
 
-        const { width, height } = this.scene.scale;
-        const buttonRadius = 25;
-        const padding = 20;
+        // Show/Hide logic (CSS overrides this with media queries, but this is a forced check)
+        controlsContainer.style.display = show ? 'flex' : 'none';
 
-        // Left Button (Bottom Left)
-        this.createButton(padding + buttonRadius, height - padding - buttonRadius, 'L',
-            () => this._touchLeft = true,
-            () => this._touchLeft = false
-        );
+        if (!show) return;
 
-        // Right Button (Bottom Left, offset)
-        this.createButton(padding + buttonRadius * 3 + 10, height - padding - buttonRadius, 'R',
-            () => this._touchRight = true,
-            () => this._touchRight = false
-        );
+        // Attach listeners
+        this.attachListener('btn-left', (active) => this._touchLeft = active);
+        this.attachListener('btn-right', (active) => this._touchRight = active);
+        this.attachListener('btn-jump', (active) => this._touchJump = active);
 
-        // Jump Button (Bottom Right, higher)
-        this.createButton(width - padding - buttonRadius, height - padding - buttonRadius * 3, 'J',
-            () => this._touchJump = true,
-            () => this._touchJump = false
-        );
-
-        // Crouch Button (Bottom Right)
-        /*
-        this.createButton(width - padding - buttonRadius, height - padding - buttonRadius, 'C',
-            () => this._touchCrouch = true,
-            () => this._touchCrouch = false
-        );
-        */
+        // Cleanup on scene shutdown (if needed, though controls are global in this setup)
+        this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            // In a single page app we might want to hide controls or remove listeners
+            // For now, we rely on the scene re-initializing this manager
+        });
     }
 
-    private createButton(x: number, y: number, label: string, onPress: () => void, onRelease: () => void) {
-        const circle = this.scene.add.circle(x, y, 25, 0xffffff, 0.2)
-            .setScrollFactor(0)
-            .setInteractive()
-            .setDepth(100); // Ensure on top
+    private attachListener(id: string, callback: (active: boolean) => void) {
+        const btn = document.getElementById(id);
+        if (!btn) return;
 
-        this.scene.add.text(x, y, label, { fontSize: '14px', color: '#ffffff' })
-            .setOrigin(0.5)
-            .setScrollFactor(0)
-            .setDepth(100);
+        const start = (e: Event) => {
+            e.preventDefault(); // Prevent accidental selection/resizing
+            callback(true);
+        };
 
-        circle.on('pointerdown', () => {
-            circle.setFillStyle(0xffffff, 0.4);
-            onPress();
-        });
+        const end = (e: Event) => {
+            e.preventDefault();
+            callback(false);
+        };
 
-        circle.on('pointerup', () => {
-            circle.setFillStyle(0xffffff, 0.2);
-            onRelease();
-        });
-
-        circle.on('pointerout', () => {
-            circle.setFillStyle(0xffffff, 0.2);
-            onRelease();
-        });
+        btn.addEventListener('touchstart', start, { passive: false });
+        btn.addEventListener('touchend', end, { passive: false });
+        btn.addEventListener('mousedown', start);
+        btn.addEventListener('mouseup', end);
+        btn.addEventListener('mouseleave', end);
     }
 
     get left(): boolean {
