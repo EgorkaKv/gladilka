@@ -12,7 +12,7 @@ export const GameConfig: Phaser.Types.Core.GameConfig = {
     antialias: false,
     scale: {
         mode: Phaser.Scale.FIT,
-        autoCenter: Phaser.Scale.CENTER_BOTH,
+        autoCenter: Phaser.Scale.NO_CENTER,
         width: 640,
         height: 360,
     },

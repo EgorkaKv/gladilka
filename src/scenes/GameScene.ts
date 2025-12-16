@@ -21,6 +21,13 @@ export default class GameScene extends Phaser.Scene {
         // Load Tiled Map and Tileset
         this.load.tilemapTiledJSON('level-01', 'assets/level-01.json');
         this.load.image('edited320_190', 'assets/edited320_190.png');
+
+        // Load Player Sprites
+        this.load.image('player-idle', 'assets/sprite/sprite_32.png');
+        this.load.spritesheet('player-run', 'assets/sprite/run_sprite_32.png', {
+            frameWidth: 28,
+            frameHeight: 32
+        });
     }
 
     create() {
