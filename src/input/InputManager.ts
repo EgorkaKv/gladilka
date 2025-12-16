@@ -71,10 +71,12 @@ export default class InputManager {
         );
 
         // Crouch Button (Bottom Right)
+        /*
         this.createButton(width - padding - buttonRadius, height - padding - buttonRadius, 'C',
             () => this._touchCrouch = true,
             () => this._touchCrouch = false
         );
+        */
     }
 
     private createButton(x: number, y: number, label: string, onPress: () => void, onRelease: () => void) {

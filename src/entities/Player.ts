@@ -11,7 +11,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     private jumpBufferTime = 100; // ms
     private coyoteTimer = 0;
     private jumpBufferTimer = 0;
-    private isCrouching = false;
+    // private isCrouching = false;
     private dustEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
 
     constructor(scene: Phaser.Scene, x: number, y: number, inputManager: InputManager) {
@@ -76,7 +76,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     update(_time: number, delta: number) {
         this.handleMovement();
         this.handleJump(delta);
-        this.handleCrouch();
+        // this.handleCrouch(); // Temporarily disabled
     }
 
     private handleMovement() {
@@ -167,6 +167,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
         }
     }
 
+    /*
     private handleCrouch() {
         const body = this.body as Phaser.Physics.Arcade.Body;
 
@@ -210,4 +211,5 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
             }
         }
     }
+    */
 }
