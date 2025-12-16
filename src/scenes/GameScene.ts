@@ -83,11 +83,12 @@ export default class GameScene extends Phaser.Scene {
 
     update(time: number, delta: number) {
         if (!this.debugText) {
-            this.debugText = this.add.text(10, 10, '', {
+            this.debugText = this.add.text(this.cameras.main.width / 2, this.cameras.main.height / 2, '', {
                 font: '12px monospace',
                 color: '#00ff00',
-                backgroundColor: '#00000088'
-            }).setScrollFactor(0).setDepth(1000);
+                backgroundColor: '#00000088',
+                align: 'center'
+            }).setScrollFactor(0).setDepth(1000).setOrigin(0.5);
         }
 
         const width = window.innerWidth;
