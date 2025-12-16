@@ -11,7 +11,6 @@ export default class GameScene extends Phaser.Scene {
     private map!: Phaser.Tilemaps.Tilemap;
     private worldLayer!: Phaser.Tilemaps.TilemapLayer;
     private spawnPoint: { x: number, y: number } = { x: 100, y: 300 };
-    private debugText!: Phaser.GameObjects.Text;
     private scoreText!: Phaser.GameObjects.Text;
 
     // Game State
@@ -99,6 +98,11 @@ export default class GameScene extends Phaser.Scene {
             endZone.setOrigin(0, 0);
             this.physics.add.existing(endZone, true); // Static body
             this.physics.add.overlap(this.player, endZone, this.handleLevelComplete, undefined, this);
+
+            // Visual for End Zone (Production)
+            this.add.rectangle(endZoneObj.x!, endZoneObj.y!, endZoneObj.width!, endZoneObj.height!, 0x00ff00, 0.3)
+                .setOrigin(0, 0)
+                .setDepth(5);
         }
 
         // HUD
@@ -106,27 +110,6 @@ export default class GameScene extends Phaser.Scene {
     }
 
     update(time: number, delta: number) {
-        if (!this.debugText) {
-            this.debugText = this.add.text(this.cameras.main.width / 2, this.cameras.main.height / 2, '', {
-                font: '12px monospace',
-                color: '#00ff00',
-                backgroundColor: '#00000088',
-                align: 'center'
-            }).setScrollFactor(0).setDepth(1000).setOrigin(0.5);
-        }
-
-        const width = window.innerWidth;
-        const height = window.innerHeight;
-        const scaleX = this.game.canvas.style.width;
-        const scaleY = this.game.canvas.style.height;
-        const isDesktop = this.sys.game.device.os.desktop;
-
-        this.debugText.setText(`
-Window: ${width}x${height}
-Canvas: ${scaleX}x${scaleY}
-Desktop: ${isDesktop}
-        `.trim());
-
         if (this.isTransitioning) return;
 
         this.player.update(time, delta);
