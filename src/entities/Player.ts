@@ -66,11 +66,11 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
         this.setGravityY(1500);
 
         // Hitbox setup (14x28)
-        (this.body as Phaser.Physics.Arcade.Body).setSize(12, 28);
+        (this.body as Phaser.Physics.Arcade.Body).setSize(10, 28);
         // Initial offset for idle (20x32 texture, 14x28 body)
         // X: (20-14)/2 = 3
         // Y: 32-28 = 4 (align bottom)
-        (this.body as Phaser.Physics.Arcade.Body).setOffset(4, 4);
+        (this.body as Phaser.Physics.Arcade.Body).setOffset(1, 4);
     }
 
     update(_time: number, delta: number) {

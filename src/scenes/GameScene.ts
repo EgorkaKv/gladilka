@@ -12,14 +12,24 @@ export default class GameScene extends Phaser.Scene {
     private worldLayer!: Phaser.Tilemaps.TilemapLayer;
     private spawnPoint: { x: number, y: number } = { x: 100, y: 300 };
     private debugText!: Phaser.GameObjects.Text;
+    private scoreText!: Phaser.GameObjects.Text;
+
+    // Game State
+    private levelIndex = 1;
+    private deathCount = 0;
 
     constructor() {
         super('GameScene');
     }
 
+    init(data: { level?: number, deaths?: number }) {
+        this.levelIndex = data.level ?? 1;
+        this.deathCount = data.deaths ?? 0;
+        this.isTransitioning = false; // Reset state on restart
+    }
+
     preload() {
-        // Load Tiled Map and Tileset
-        this.load.tilemapTiledJSON('level-01', 'assets/level-01.json');
+        // Tileset loading moved to create/preload consistent block
         this.load.image('edited320_190', 'assets/edited320_190.png');
 
         // Load Player Sprites
@@ -28,13 +38,24 @@ export default class GameScene extends Phaser.Scene {
             frameWidth: 28,
             frameHeight: 32
         });
+
+        // Load all levels
+        this.load.tilemapTiledJSON('level-01', 'assets/level-01.json');
+        this.load.tilemapTiledJSON('level-02', 'assets/level-02.json');
     }
 
     create() {
         this.inputManager = new InputManager(this);
 
         // Create Map
-        this.map = this.make.tilemap({ key: 'level-01' });
+        const mapKey = `level-0${this.levelIndex}`;
+        // Fallback if map not found, though we should handle this better
+        if (!this.cache.tilemap.exists(mapKey)) {
+            console.error(`Map ${mapKey} not found! Resetting to level-01.`);
+            this.levelIndex = 1;
+        }
+
+        this.map = this.make.tilemap({ key: `level-0${this.levelIndex}` });
         const tileset = this.map.addTilesetImage('edited320_190', 'edited320_190');
 
         if (!tileset) {
@@ -79,6 +100,9 @@ export default class GameScene extends Phaser.Scene {
             this.physics.add.existing(endZone, true); // Static body
             this.physics.add.overlap(this.player, endZone, this.handleLevelComplete, undefined, this);
         }
+
+        // HUD
+        this.createHUD();
     }
 
     update(time: number, delta: number) {
@@ -137,6 +161,10 @@ Desktop: ${isDesktop}
         this.player.setVelocity(0, 0);
         this.player.setPosition(this.spawnPoint.x, this.spawnPoint.y);
 
+        // Update stats
+        this.deathCount++;
+        this.updateHUD();
+
         // Reset Camera
         this.currentRoom = 0;
         this.cameras.main.scrollX = 0;
@@ -144,10 +172,17 @@ Desktop: ${isDesktop}
         this.physics.resume();
     }
 
+
     private handleLevelComplete() {
         console.log('Level Complete!');
-        // For now, just restart the scene or log it
-        // this.scene.restart();
+        if (this.isTransitioning) return;
+        this.isTransitioning = true;
+
+        // Progress to next level
+        this.scene.restart({
+            level: this.levelIndex + 1,
+            deaths: this.deathCount
+        });
     }
 
     private handleCameraTransition() {
@@ -187,5 +222,25 @@ Desktop: ${isDesktop}
                 this.physics.resume();
             }
         });
+    }
+
+    private createHUD() {
+        const padding = 10;
+        this.scoreText = this.add.text(padding, padding, '', {
+            font: '14px monospace',
+            color: '#ffffff',
+            stroke: '#000000',
+            strokeThickness: 2,
+            align: 'left'
+        })
+            .setOrigin(0, 0)
+            .setScrollFactor(0)
+            .setDepth(1001);
+
+        this.updateHUD();
+    }
+
+    private updateHUD() {
+        this.scoreText.setText(`Lvl: ${this.levelIndex}\nDeaths: ${this.deathCount}`);
     }
 }
